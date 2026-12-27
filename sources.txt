@@ -32,4 +32,24 @@ Two March 29, 2025 panoramas by **skysign** on Mapillary, redistributed via Wiki
 The photos show roadside walls. There was no clear view of a matching building front in the available imagery. The building façades remain generated from mapped materials and estimates.
 
 Three.js edition
-The web player streams a tiled conversion of the Pune data described above. It uses estimated heights where measurements are unavailable, simulated facade materials, and two local photographic wall details in Akurdi and Nigdi. The website footage shows the Unity edition. Three.js is distributed under the MIT license in play/three-license.txt.
+The web player streams a tiled conversion of the Pune data described above. It uses estimated heights where measurements are unavailable. The homepage video was rendered in Three.js with a scripted camera path. The Unity gallery and legacy Unity player use the older imagery. Three.js is distributed under the MIT license in play/three-license.txt.
+
+Satellite imagery for the Three.js player and flight preview
+Sentinel-2 cloudless 2025 by EOX IT Services GmbH (https://cloudless.eox.at/) contains modified Copernicus Sentinel data 2025. The 16 map sections were requested from the EOX WMS in EPSG:3857, compressed to WebP and resampled for the overview. The ground layer includes animated water, vegetation and shadows. Imagery and its adaptations are shared for noncommercial use under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Coverage spans the game area at approximately 10 m native detail. The displayed year identifies the mosaic, not the acquisition date of each pixel.
+
+Three.js façade photography
+The six UV sections in play/city/pune-walls.webp use the following photographs. Sections were sampled, rectified, resized and packed into a 3 by 2 texture, then repeated and shaded at runtime. Each photographic section carries its respective license below. Buildings reuse material samples by style. They are not individually photo-matched. These photographs do not imply endorsement.
+
+Top left and center — Ganesh Apartment, Kasba Peth, Pune, by DesiBoy101, CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Ganesh_Apartment,_Kasba_Peth,_Pune.jpg
+Top right and bottom left — Rajkamal Building, Shivaji Road, Pune, by DesiBoy101, CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Rajkamal_Building,_Shivaji_Road,_Pune.jpg
+https://creativecommons.org/licenses/by/4.0/
+
+Bottom center — Eon IT Park by Sitaram Sagare, CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Eon_IT_Park.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Bottom right — Blue Ridge Office Building at Hinjewadi Pune by Deepak Patil, CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Blue_Ridge_Office_Building_at_Hinjewadi_Pune_-_panoramio.jpg
+https://creativecommons.org/licenses/by-sa/3.0/

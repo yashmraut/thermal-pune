@@ -1,5 +1,5 @@
 // Lighting in display space. All draw batches share the same sun, horizon and clock.
-const U={foliage:{value:null},shade:{value:0},sunMatrix:{value:new THREE.Matrix4()},depthMap:{value:null},sun:{value:new THREE.Vector3()},light:{value:1},warm:{value:0},haze:{value:new THREE.Color()},sec:{value:0},density:{value:1},region:{value:null}};
+const U={facades:{value:null},mapped:{value:0},foliage:{value:null},shade:{value:0},sunMatrix:{value:new THREE.Matrix4()},depthMap:{value:null},sun:{value:new THREE.Vector3()},light:{value:1},warm:{value:0},haze:{value:new THREE.Color()},sec:{value:0},density:{value:1},region:{value:null}};
 const atmosphere=`
 uniform vec3 sun,haze;
 uniform float sec,light,warm,density;
@@ -71,6 +71,8 @@ const landscape=(ground=false,trees=false)=>new THREE.ShaderMaterial({
  varying vec2 st;
  varying float kind;
  uniform sampler2D foliage;
+ uniform sampler2D facades;
+ uniform float mapped;
  uniform mat4 sunMatrix;
  uniform sampler2D depthMap;
  uniform float shade;
@@ -90,11 +92,11 @@ const landscape=(ground=false,trees=false)=>new THREE.ShaderMaterial({
  float grit=hash(floor(g*1.4));
  float plant=clouds(g*.09+grit*.19);
  float grass=smoothstep(.32,.5,land.r)*(1.-smoothstep(.57,.8,land.r));
- sat=mix(sat,vec3(.61,.57,.51),smoothstep(.09,.18,land.r)*(1.-smoothstep(.24,.36,land.r))*.52*near);
- sat=mix(sat,mix(vec3(.18,.32,.14),vec3(.58,.60,.32),plant),.49*grass);
+ sat=mix(sat,vec3(.61,.57,.51),smoothstep(.09,.18,land.r)*(1.-smoothstep(.24,.36,land.r))*.25*near);
+ sat=mix(sat,mix(vec3(.18,.32,.14),vec3(.58,.60,.32),plant),.33*grass);
  float meadow=smoothstep(.035,.12,sat.g-sat.r);
  sat=mix(sat,vec3(.32,.44,.21)*(.64+.65*plant),meadow*.56);
- sat*=.86+.28*clouds(g*.27+grit*.21);
+ sat*=.96+.15*clouds(g*.27+grit*.21);
  c=sat*lighting(n)*(1.-.56*land.g)*(1.+(grit-.5)*.14*near);
  float wave=sin(g.x*.38+g.y*.68+sec)+sin(g.y*.23+sec*.74);
  vec3 water=mix(vec3(.067,.26,.25)*(.18+light),haze,.075+.6*pow(1.-v.y,3.));
@@ -136,6 +138,19 @@ const landscape=(ground=false,trees=false)=>new THREE.ShaderMaterial({
    float bar=max(step(.93,fract(st.x*6.)),step(.29,fract(pane.y)));
    c=mix(c,vec3(.25,.23,.19)*(.24+light),balcony*step(fract(pane.y),.325)*bar);
    c+=vec3(.135,.13,.12)*light*balcony*step(fract(pane.y),.08);
+  }
+  // Six padded UV regions in a single texture. Keep lights and specular reflections.
+  float strength=mapped*smoothstep(.1,.68,light)*(1.-smoothstep(135.,610.,distance(cameraPosition,world)));
+  if(strength>.01){
+   float id=glass?4.:floor(style*4.);
+   if(!glass&&style>.86)id=5.;
+   vec2 metres=id==4.?vec2(14.,8.1):id==5.?vec2(7.,5.):id==3.?vec2(4.3,3.2):id==2.?vec2(6.,6.36):id==1.?vec2(6.3,12.72):vec2(7.9,9.54);
+   vec2 coords=st/metres;
+   vec2 patchUV=(vec2(mod(id,3.),floor(id/3.))+.021+.958*fract(coords))/vec2(3.,2.);
+   vec3 face=texture2D(facades,vec2(patchUV.x,1.-patchUV.y)).rgb;
+   vec3 finish=face*lighting(n)*(glass?1.35:1.2);
+   if(!glass)finish*=mix(vec3(1.),tint,.48);
+   c=mix(c,finish,strength*(glass?.56:id==5.?.32:.79));
   }
   c*=.69+.31*smoothstep(-.5,3.,st.y);
  }else if(kind>3.5){

@@ -34,7 +34,7 @@ const places=[
  ['Sarasbaug','Sarasbaug','Start as a pigeon at Sarasbaug. Take a low lap around the green, then climb for a view of the surrounding neighborhoods.'],
  ['Pune-Overflight','The river','Launch from Shaniwar Wada as an eagle, gain height and follow the river east. Look for the bridges linking the two banks.']
 ];
-const filmURL=matchMedia('(pointer:coarse)').matches||navigator.connection?.saveData?'assets/pune-touch.mp4':'assets/pune60.mp4';
+const filmURL=matchMedia('(pointer:coarse)').matches||navigator.connection?.saveData?'assets/pune-touch.mp4?v=5':'assets/pune60.mp4?v=5';
 const popup=$('#popup'),content=$('#content'),reel=$('#reel');
 let inView=false,stopped=reduce.matches||matchMedia('(pointer:coarse)').matches||!!navigator.connection?.saveData;
 function playReel(){
@@ -52,8 +52,8 @@ function show(body,info=false){
 $('.dismiss').onclick=()=>popup.close();
 popup.onclick=e=>{if(e.target===popup)popup.close()};
 popup.onclose=()=>{content.replaceChildren();playReel()};
-$('[data-film]').onclick=()=>show('<video poster="assets/flight.webp" src="'+filmURL+'" autoplay muted controls playsinline aria-label="Thermal gameplay preview"></video>');
-$('#credits').onclick=()=>show(`<article><h3>Behind Thermal</h3><p>Flight footage rendered in the Three.js game with a scripted camera path. Gallery screenshots from the Unity edition. The bird portraits are AI-generated artwork for this site.</p><p>Map data © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles and Overture Maps. Terrain by Mapzen. Satellite heights from Google Open Buildings Temporal, 2023. Imagery includes modified Sentinel-2 cloudless © EOX, CC BY-NC-SA 4.0. Two wall textures by skysign via Mapillary, CC BY-SA 4.0.</p><p><a href="sources.txt" target="_blank">Full data sources and licenses ↗</a></p><p>Type set in <a href="assets/inter-license.txt">Inter</a> and <a href="assets/instrumentserif-license.txt">Instrument Serif</a>.</p></article>`,true);
+$('[data-film]').onclick=()=>show('<video poster="assets/flight.webp?v=5" src="'+filmURL+'" autoplay muted controls playsinline aria-label="Thermal gameplay preview"></video>');
+$('#credits').onclick=()=>show(`<article><h3>Behind Thermal</h3><p>Flight footage rendered in the Three.js game with a scripted camera path. Gallery screenshots from the Unity edition. The bird portraits are AI-generated artwork for this site.</p><p>Map data © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles and Overture Maps. Terrain by Mapzen. Satellite heights from Google Open Buildings Temporal, 2023. Imagery includes modified Sentinel-2 cloudless © EOX, CC BY-NC-SA 4.0. Façade photos by DesiBoy101, Sitaram Sagare and Deepak Patil via Wikimedia Commons. Two wall textures by skysign via Mapillary, CC BY-SA 4.0.</p><p><a href="sources.txt" target="_blank">Full data sources and licenses ↗</a></p><p>Type set in <a href="assets/inter-license.txt">Inter</a> and <a href="assets/instrumentserif-license.txt">Instrument Serif</a>.</p></article>`,true);
 places.forEach(([file,name,tip],i)=>{
  const src='assets/'+(file.includes('.')?file:file+'.jpg');
  const card=document.createElement('button');card.className='card';

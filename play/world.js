@@ -28,7 +28,7 @@ let mapImage,atlas,worker,land=[],zones=new Map,loading=new Set,errors=new Map,n
 const solid=landscape(),leaves=landscape(false,true),crown=canopy();
 const pics=new T.TextureLoader();
 function texture(url){
- return pics.loadAsync('city/'+url+'.webp').then(t=>{t.anisotropy=2;return t})
+ return pics.loadAsync('city/'+url+'.webp?v=5').then(t=>{t.anisotropy=2;return t})
 }
 function terrain(){
  const coarse=[];
@@ -49,7 +49,14 @@ function terrain(){
   scene.add(mesh);land.push({x,z,id:''+i+j,mesh,mat,distant,full:g.index})
  }
 }
+let photoRequest=false;
 function loadLand(x,z){
+ if(active&&!photoRequest&&zones.size){
+  photoRequest=true;
+  texture('pune-walls').then(tex=>{
+   U.facades.value=tex;U.mapped.value=1;
+  }).catch(()=>console.warn('Using generated surfaces'))
+ }
  let nearest=land.map(t=>[t,Math.hypot(Math.max(0,Math.abs(t.x-x)-5800),Math.max(0,Math.abs(t.z-z)-5800))]).sort((a,b)=>a[1]-b[1]);
  for(let [t,d] of nearest){
   t.mesh.visible=d<(mobile?5600:10000);
