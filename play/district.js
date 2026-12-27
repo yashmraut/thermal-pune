@@ -21,7 +21,7 @@ const roofs=[0xb6a993,0xcdb9a4,0xb7b0a4,0xd2caba,0x9e9588,0xc3bbac,0xb7ad99,0xbb
 function build(id,data){
  const [tx,tz]=id.split('_').map(Number),d=reader(data);
  let nl=d.int(),nr=d.int(),labels=JSON.parse(new TextDecoder().decode(new Uint8Array(data,8,nl)));d.skip(nl);
- const end=d.pos+nr,trees=[],lanes=[],parts=Array.from({length:16},()=>({mesh:geo(),road:geo(),max:0})),out=[];
+ const end=d.pos+nr,trees=[],sites=[],lanes=[],parts=Array.from({length:16},()=>({mesh:geo(),road:geo(),max:0})),out=[];
  const cell=(x,z)=>parts[clamp(Math.floor(x/580)-tx*4,0,3)+4*clamp(Math.floor(z/580)-tz*4,0,3)];
  const kept=(x,z)=>boxes.some(r=>Math.abs(r[0]-x)<r[2]&&Math.abs(r[1]-z)<r[3]);
  while(d.pos<end){
@@ -62,6 +62,16 @@ function build(id,data){
   const b=cell(x,z),m=b.mesh,k=m.n,base=elevation(x,z),top=base+h;
   b.max=Math.max(b.max,h);
   let seed=Math.abs(Math.floor(x*131+z*17)),glass=mat===1||(!mat&&h>26&&seed%3===0);
+  if(h>=7&&seed%3===0&&n>=4){
+   let inside=false,clear=true;
+   for(let j=0;j<n;j++){
+    const k=(j+1)%n,dx=X[k]-X[j],dz=Z[k]-Z[j];
+    if((Z[j]>z)!=(Z[k]>z)&&x<X[j]+dx*(z-Z[j])/dz)inside=!inside;
+    const t=clamp(((x-X[j])*dx+(z-Z[j])*dz)/(dx*dx+dz*dz||1),0,1);
+    if((x-X[j]-dx*t)**2+(z-Z[j]-dz*t)**2<6)clear=false
+   }
+   if(inside&&clear)sites.push(x,top,z)
+  }
   let color=paints[mat]||colors[seed%colors.length],roof=h<=10&&seed%9===2?0xac684e:h<12&&seed%13===0?0x6d96a7:roofs[seed%8];
   for(let j=0;j<n;j++)m.add(X[j],top,Z[j],roof,1);
   for(let j=0;j<nt;j+=3)m.tri(k+d.byte(),k+d.byte(),k+d.byte());
@@ -75,7 +85,7 @@ function build(id,data){
  }
  const result=parts.map((p,i)=>({x:tx*S+(i%4+.5)*580,z:tz*S+(Math.floor(i/4)+.5)*580,max:p.max,city:p.mesh.finish(out),roads:p.road.finish(out)}));
  let forest=new Float32Array(trees),cars=new Float32Array(lanes);
- postMessage({id,parts:result,labels,forest,cars},[...out,forest.buffer,cars.buffer])
+ postMessage({id,roofs:new Float32Array(sites),parts:result,labels,forest,cars},[...out,forest.buffer,cars.buffer])
 }
 function landmark(id,raw){
  const d=reader(raw),m=geo(),out=[];

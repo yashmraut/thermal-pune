@@ -14,7 +14,7 @@ function reset(){
 function route(){
  const dest=atlas.routes[Number(zone.value)];reset();
  x=dest.x;z=dest.z;yaw=dest.yaw;bank=0;alt=goal=155;y=elevation(x,z)+alt;
- lastArea=-1;lastMenu=-1;cursor=25;
+ lastArea=-1;lastMenu=-1;cursor=25;lastStreet=-10;
 }
 function menu(){
  active=false;reset();$('view').hidden=true;$('start').hidden=false;

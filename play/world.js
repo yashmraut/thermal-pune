@@ -152,24 +152,6 @@ function stream(x,z,alt){
  for(const [u,v,w,h] of atlas.boxes)if(Math.abs(x-u)<w+70&&Math.abs(z-v)<h+70)safe=Math.max(82,safe);
  cursor=safe
 }
-const autos=new T.InstancedMesh(new T.BoxGeometry(1.96,1.46,4.3),new T.MeshBasicMaterial(),mobile?80:220);
-autos.frustumCulled=false;autos.count=0;scene.add(autos);
-const paint=[0xede9dd,0x8d9bb0,0xc34d36,0xe5ad49,0x414450];
-function traffic(x,z,alt,time){
- let n=0;
- if(alt<570)for(let zone of zones.values()){
-  const a=zone.cars;
-  for(let i=0;i<a.length&&n<autos.instanceMatrix.count;i+=5){
-   if(Math.abs(a[i]-x)>850||Math.abs(a[i+1]-z)>850)continue;
-   let dx=a[i+2]-a[i],dz=a[i+3]-a[i+1],len=Math.hypot(dx,dz);
-   let u=(time*10/len+Math.abs(a[i]*.071))%1,ofs=a[i+4]*.22;
-   let sx=a[i]+dx*u+dz/len*ofs,sz=a[i+1]+dz*u-dx/len*ofs;
-   temp.position.set(sx,elevation(sx,sz)+1.22,sz);temp.rotation.set(0,Math.atan2(dx,dz),0);temp.scale.setScalar(Math.min(1,u*12,(1-u)*12));
-   temp.updateMatrix();autos.setMatrixAt(n,temp.matrix);autos.setColorAt(n++,new T.Color(paint[(i/5)%5]).multiplyScalar(.24+.76*U.light.value))
-  }
- }
- autos.count=n;autos.instanceMatrix.needsUpdate=true;if(n)autos.instanceColor.needsUpdate=true
-}
 function illuminate(time,angle,alt){
  const s=Math.sin(angle),day=clamp(.5+s*1.05,0,1),warm=(1-Math.abs(day*2-1))*.7+Math.max(0,1-Math.abs(s)*1.4)*.3;
  U.sec.value=time;U.light.value=day;U.warm.value=warm;
@@ -181,7 +163,7 @@ function illuminate(time,angle,alt){
 async function startWorld(){
  [atlas,H,U.region.value]=await Promise.all([fetch('city/atlas.json').then(r=>r.json()),unpack('h').then(b=>new Int16Array(b)),texture('region')]);
  mapImage=U.region.value.image;
- worker=new Worker('district.js?v=4');
+ worker=new Worker('district.js?v=6');
  worker.onmessage=receive;
  worker.postMessage({boxes:atlas.boxes,h:H});
  terrain()
@@ -218,9 +200,9 @@ function shadows(now){
  if(stamp<0||shadowAnchor.distanceTo(focus)>span||((now-stamp>550)&&(done!==revision||shadowAnchor.distanceTo(focus)>span*.18||dir.distanceTo(U.sun.value)>.1))){
   stamp=now;done=revision;shadowAnchor.copy(focus);dir.copy(U.sun.value);
   lamp.position.copy(shadowAnchor).addScaledVector(dir,1100);lamp.lookAt(shadowAnchor);lamp.updateMatrixWorld();
-  sky.visible=autos.visible=false;
+  sky.visible=false;for(const m of fleet)m.visible=m===terraces;
   scene.overrideMaterial=caster;renderer.setRenderTarget(depth);renderer.render(scene,lamp);
-  renderer.setRenderTarget(null);scene.overrideMaterial=null;sky.visible=autos.visible=true;
+  renderer.setRenderTarget(null);scene.overrideMaterial=null;sky.visible=true;for(const m of fleet)m.visible=true;
   U.sunMatrix.value.multiplyMatrices(lamp.projectionMatrix,lamp.matrixWorldInverse);
   U.depthMap.value=depth.depthTexture;
  }
