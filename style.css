@@ -36,8 +36,8 @@ p{font-weight:430;font-size:clamp(17px,1.36vw,21px);color:var(--mute);line-heigh
 @keyframes approach{from{opacity:0;transform:translateY(16px) scale(.93)}}
 #stage{margin:clamp(27px,4.2svh,62px) auto 0;width:min(93vw,139svh,1600px);height:min(22.6vw,34svh,390px);display:flex;align-items:center;position:relative;touch-action:pan-y;animation:approach 1.2s .08s both}
 #wings{width:100%;transform:translateY(var(--lift,0px));transition:transform .24s ease-out}
-.portrait{width:100%;aspect-ratio:3/1;background:url(assets/birds.png) center/100% auto no-repeat;animation:approach .55s both}
-.eagle{background-image:url(assets/eagle.png)}
+.portrait{width:100%;aspect-ratio:3/1;background:url(assets/birds.webp) center/100% auto no-repeat;animation:approach .55s both}
+.eagle{background-image:url(assets/eagle.webp)}
 .falcon{background-position:50% 3%}
 .crow{background-position:50% 52%}
 .pigeon{background-position:50% 100%}

@@ -30,12 +30,12 @@ const places=[
  ['Unity-Centre','Shaniwar Wada','Choose Crow at Shaniwar Wada. Pass over the fort gates, then follow the river as it curves through the old city.'],
  ['Unity-East','Kharadi','Launch at Kharadi · Five WTC towers. Try a wide turn around EON IT Park and look for BNY beyond the towers.'],
  ['Vetal-Tekdi','Vetal Tekdi','Start as an eagle at Vetal Tekdi. Ride along the ridge and watch the city spread out on either side.'],
- ['west.png','Hinjewadi','Choose Hinjewadi · Phase 2 and follow the wide roads between office parks toward the hills.'],
+ ['west.webp','Hinjewadi','Choose Hinjewadi · Phase 2 and follow the wide roads between office parks toward the hills.'],
  ['Sarasbaug','Sarasbaug','Start as a pigeon at Sarasbaug. Take a low lap around the green, then climb for a view of the surrounding neighborhoods.'],
  ['Pune-Overflight','The river','Launch from Shaniwar Wada as an eagle, gain height and follow the river east. Look for the bridges linking the two banks.']
 ];
 const popup=$('#popup'),content=$('#content'),reel=$('#reel');
-let inView=false,stopped=reduce.matches;
+let inView=false,stopped=reduce.matches||matchMedia('(pointer:coarse)').matches||!!navigator.connection?.saveData;
 function playReel(){
  if(!inView||stopped||popup.open||document.hidden){reel.pause();return}
  if(!reel.src)reel.src='assets/glide.mp4';

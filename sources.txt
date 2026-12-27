@@ -30,3 +30,6 @@ Two March 29, 2025 panoramas by **skysign** on Mapillary, redistributed via Wiki
 - [Nigdi, image 662878289448531](https://commons.wikimedia.org/wiki/File:Photo_from_Mapillary_2025-03-29_%28662878289448531%29.jpg)
 
 The photos show roadside walls. There was no clear view of a matching building front in the available imagery. The building façades remain generated from mapped materials and estimates.
+
+Three.js edition
+The web player streams a tiled conversion of the Pune data described above. It uses estimated heights where measurements are unavailable, simulated facade materials, and two local photographic wall details in Akurdi and Nigdi. The website footage shows the Unity edition. Three.js is distributed under the MIT license in play/three-license.txt.
