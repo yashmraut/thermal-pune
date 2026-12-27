@@ -1,0 +1,32 @@
+# Unity edition • source notes
+
+See README.md for controls. The measurements below describe the reference sites. Detail and current occupancy can differ.
+
+- **EON IT Park** uses four eight-storey petal buildings with angled glazing and curved metal roofs. The design and storey count follow [the project architect's description](https://www.npapl.com/architectures/campus-projects/eon). The roof curvature is generated from distance to the footprint edge. Its precise profile is estimated.
+- **BNY** uses the L-shaped footprint at Prestige Alphatech and 14 above-ground levels based on [the property listing](https://properties.cityinfoservices.com/en/prestige-alphatech-kharadi-pune/l67ywwj/pjd) and [BNY's Pune office address](https://www.bny.com/corporate/global/en/about-us/locations/asia-pacific/india.html).
+- **World Trade Center** uses five named footprints matched to Overture Maps records. The tower numbers follow map records. The above-ground counts include the ground floor and exclude basements. Exact elevations, cladding and roof equipment are estimates.
+[Overture Maps Foundation](https://docs.overturemaps.org/getting-data/) buildings release 2026-12-16.0, Pune regional extract, 73.65235–74.09179° E and 18.31282–18.72949° N. © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings. The adapted map database follows [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The Unity database and accompanying CSV contain adapted records. See the [building schema](https://docs.overturemaps.org/schema/reference/buildings/building/) for definitions. Footprints were projected into local coordinates, simplified and checked for overlaps. 3,878 Google Open Buildings and 1,066 Microsoft ML Buildings footprints filled gaps. These are machine-detected outlines and can include errors. 111 matching buildings used mapped heights or floor counts converted to height. The five WTC names came from OpenStreetMap records via Overture. No photorealistic Google tiles are included.
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/). Zoom 14 tiles x 11544–11563 and y 7324–7343 supplied roads, water, land cover and building polygons. 
+- Sentinel-2 cloudless 2020 by [EOX IT Services GmbH](https://cloudless.eox.at/) contains modified Copernicus Sentinel data 2020. The zoom 11, 13 and 14 mosaics were cropped, resampled and compressed, with road and water overlays in the center. Imagery adaptations are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Keep attribution, indicate changes and share adapted imagery alike. This build is for noncommercial use. Obtain appropriate rights or replace imagery before commercial use. [EOX terms](https://cloudless.eox.at/documentation/license).
+- [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) via AWS, Terrarium zoom 11, x 1442–1445 and y 915–918. Elevation data includes NASA SRTM. The tiles combine sources with individual terms. Retain [provider acknowledgements](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). H contains median-filtered elevations in metres, 1024 by 1024.
+
+The Unity adaptation stores geodata as binary TextAssets. City.bytes holds footprint cells and heights, Streets.bytes holds linework and tree positions, Campus.bytes holds custom meshes, and Flights.json holds routes and labels. Database reuse follows ODbL. The satellite imagery is restricted to noncommercial use under the stated license.
+
+The land cover masks store mapped green areas, rivers and urban land use in red and local building occlusion in green. Flights.json contains the attributes referenced by City.bytes, including material tags, colors, names and heights when available.
+
+## Satellite height estimates
+
+[Google Research, Open Buildings 2.5D Temporal V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1), 2023, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Google Cloud manifest](https://storage.googleapis.com/open-buildings-temporal-data/v1/manifests/3b_EPSG_32643_2023_06_30.json). Twenty regional GeoTIFFs supplied height above terrain and presence scores at the 4 m overview level. These are model outputs inferred from Sentinel-2. They can miss newer construction and underestimate taller structures.
+
+The import projected map geometry into UTM 43N. For each building it sampled a five by five grid across the bounding rectangle, accepting samples whose pixel centers fall in the polygon, with a presence score of at least 140/255 and height between 2.5 and 100 m. It used the median rounded to a metre only where no explicit height or usable floor count was available. Repeated samples can come from the same pixel for small buildings. These thresholds are game choices. On 489 overlapping records the median absolute difference between the unrounded Google estimate and the map height was 5.1 m. Map heights are not verified ground truth.
+
+The Google-height-estimates.csv table is an adapted extract for this build. Coordinates are approximate vertex means. Byte offsets identify the height field of each matching City.bytes entry. The combined footprint database retains the ODbL attribution above.
+
+## Street photography
+
+Two March 29, 2025 panoramas by **skysign** on Mapillary, redistributed via Wikimedia Commons, are included under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The game samples small stone-wall regions, mirrors alternating sections and applies lighting. These texture adaptations are shared under the same license. Geometry and placement are approximate.
+
+- [Akurdi, image 9547984518620299](https://commons.wikimedia.org/wiki/File:Photo_from_Mapillary_2025-03-29_%289547984518620299%29.jpg)
+- [Nigdi, image 662878289448531](https://commons.wikimedia.org/wiki/File:Photo_from_Mapillary_2025-03-29_%28662878289448531%29.jpg)
+
+The photos show roadside walls. There was no clear view of a matching building front in the available imagery. The building façades remain generated from mapped materials and estimates.

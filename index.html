@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal — Fly over Pune</title>
+<meta name="description" content="Take a detour above Pune in Thermal, a free 3D bird flight game. Choose four different ways to fly, from a soaring eagle to a streetwise pigeon.">
+<link rel="icon" href="mark.svg"><link rel="preload" as="font" href="assets/instrumentserif.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="assets/inter.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><script defer src="site.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="triangle" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<nav aria-label="Main">
+<a class="brand" href="#home"><img src="mark.svg" alt="">Thermal</a>
+<div id="links"><a href="#experience">Experience</a><a href="#birds">Birds</a><a href="#pune">Explore Pune</a><a href="#guide">How to fly</a></div>
+<button id="menu" aria-label="Navigation menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+<a class="pill dark" href="play/index.html">Play now <svg><use href="#go"/></svg></a>
+</nav>
+<main>
+<header id="home">
+<div class="intro">
+<h1>Less noise.<br><em>More sky.</em></h1>
+<p>Fly above Pune as one of four birds. A free 3D flight game for when you need a little breathing room.</p>
+<div class="actions"><a class="pill dark" href="play/index.html">Play for free <svg><use href="#go"/></svg></a><button class="pill" data-film><svg><use href="#triangle"/></svg>Watch gameplay</button></div>
+</div>
+<div id="stage" aria-label="Bird gallery" role="group">
+<div id="wings"><div class="portrait eagle"></div><div class="portrait falcon" hidden></div><div class="portrait crow" hidden></div><div class="portrait pigeon" hidden></div></div>
+</div>
+<div class="selector"><button aria-label="Previous bird" data-step="-1"><svg class="flip"><use href="#right"/></svg></button><div aria-live="polite"><strong id="species">Eagle</strong><div class="ticks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div></div><button aria-label="Next bird" data-step="1"><svg><use href="#right"/></svg></button></div>
+</header>
+<section id="experience">
+<div class="thought"><h2>Down there,<br>it’s rush hour.<br>Up here, <em>it’s yours.</em></h2></div>
+<div class="track"><div class="sticky">
+<div class="screen"><video id="reel" playsinline muted loop preload="none" poster="assets/old005.jpg" aria-label="Silent flight through Pune in Thermal"></video>
+<button id="pause" aria-label="Pause preview">Ⅱ</button></div>
+<div class="caption"><b>In-game footage</b><span>Thermal &nbsp; / &nbsp; Pune, India</span></div>
+</div></div>
+</section>
+<section id="birds" class="centered">
+<div class="reveal"><div class="eyebrow">The birds</div><h2>Four ways <em>to let go.</em></h2><p>Pick the pace that feels good today.</p></div>
+<div class="tabs" role="group" aria-label="Explore birds"><button aria-pressed="true">Eagle</button><button>Falcon</button><button>Crow</button><button>Pigeon</button></div>
+<div class="birdview"><div id="specimen" class="portrait eagle"></div></div>
+<div class="specs" aria-live="polite"><div><h3 id="birdName">Eagle</h3><p id="bio"></p></div><div><strong id="speed"></strong>Flight speed</div><div><strong id="alt"></strong>Starting height</div></div>
+</section>
+<section id="pune">
+<div class="reveal centered"><div class="eyebrow">The city</div><h2>Pune, <em>from above.</em></h2><p>53 places to take off. 50 landmarks to discover.<br>Follow the river or go looking for your street.</p></div>
+<div class="photos" aria-label="Explore locations"></div>
+<div class="gallerynav"><span>Choose a view for flight tips</span><div><button data-slide="-1" aria-label="Previous location"><svg class="flip"><use href="#right"/></svg></button><button data-slide="1" aria-label="Next location"><svg><use href="#right"/></svg></button></div></div>
+</section>
+<section id="guide" class="reveal">
+<div><div class="eyebrow">How to fly</div><h2>A few keys.<br><em>A whole city.</em></h2><p>Choose a launch point, then a bird. You’re already flying.</p><a href="play/index.html" class="pill dark">Start flying <svg><use href="#go"/></svg></a></div>
+<div class="keys">
+<div><span>Steer<small>Or drag left and right</small></span><kbd>←</kbd><kbd>→</kbd></div>
+<div><span>Climb or descend<small>Or drag up and down</small></span><kbd>↑</kbd><kbd>↓</kbd></div>
+<div><span>Zoom in or out<small>Or use the scroll wheel</small></span><kbd>+</kbd><kbd>−</kbd></div>
+<div><span>Boost<small>Hold to flap faster</small></span><kbd>Space</kbd></div>
+<div><span>Change bird or location</span><kbd>Esc</kbd></div>
+</div>
+</section>
+<section class="questions">
+<h2>Before <em>takeoff.</em></h2>
+<details><summary>Do I need to download anything?</summary><p>Thermal runs in your browser. No account or installation is needed. The first flight loads about 73 MB of game files. For the smoothest ride, use a laptop or desktop with hardware acceleration and WebGL 2 enabled.</p></details>
+<details><summary>Is there a goal?</summary><p>Fly near landmarks to discover them. The counter keeps track during your session. There’s no timer, and you can simply glide for as long as you like.</p></details>
+<details><summary>How close is it to the real city?</summary><p>The terrain, roads and over 740,000 building footprints come from geographic data. Many heights are satellite estimates and most façades are generated. The real city changes faster than the map.</p></details>
+<details><summary>Can I fly at night?</summary><p>Yes. Use the time button at the top of the game to switch between Cycle, Day, Dusk and Night.</p></details>
+</section>
+</main>
+<footer>
+<div class="final centered"><div class="floaters" aria-hidden="true"></div><div class="reveal"><img src="mark.svg" width="64" alt=""><h2>Take a minute.<br><em>Take flight.</em></h2><a class="pill" href="play/index.html">Play for free <svg><use href="#go"/></svg></a></div></div>
+<div class="foot"><a class="brand" href="#home"><img src="mark.svg" alt="">Thermal</a><button id="credits">Credits &amp; data</button><a href="#home">Back to top ↑</a></div>
+<div class="word" aria-hidden="true">Thermal</div></footer>
+<dialog id="popup"><button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button><div id="content"></div></dialog>
+<noscript><p>Please enable JavaScript to run the Unity game and explore the preview.</p></noscript>
+</body></html>
