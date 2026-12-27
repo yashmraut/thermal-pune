@@ -25,12 +25,18 @@ addEventListener('resize',resize);resize();
 const sky=new T.Mesh(new T.SphereGeometry(12500,32,20),skyMat);
 sky.renderOrder=-3;scene.add(sky);
 let mapImage,atlas,worker,land=[],zones=new Map,loading=new Set,errors=new Map,needed=[],models={},cursor=0;
-const solid=landscape(),leaves=landscape(false,true),crown=new T.IcosahedronGeometry(1,0);
+const solid=landscape(),leaves=landscape(false,true),crown=canopy();
 const pics=new T.TextureLoader();
 function texture(url){
  return pics.loadAsync('city/'+url+'.webp').then(t=>{t.anisotropy=2;return t})
 }
 function terrain(){
+ const coarse=[];
+ for(let i=0;i<160;i+=4)for(let j=0;j<160;j+=4){
+  const k=i*161+j;
+  coarse.push(k,k+644,k+4,k+644,k+648,k+4)
+ }
+ const distant=new T.Uint16BufferAttribute(coarse,1);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
   let x=(5*i-3.5)*S,z=(5*j-4.5)*S;
   const g=new T.PlaneGeometry(5*S,5*S,160,160);
@@ -40,13 +46,14 @@ function terrain(){
   let mat=landscape(true);
   mat.uniforms.photo.value=mat.uniforms.cover.value=U.region.value;
   const mesh=new T.Mesh(g,mat);mesh.renderOrder=2;
-  scene.add(mesh);land.push({x,z,id:''+i+j,mesh,mat})
+  scene.add(mesh);land.push({x,z,id:''+i+j,mesh,mat,distant,full:g.index})
  }
 }
 function loadLand(x,z){
  let nearest=land.map(t=>[t,Math.hypot(Math.max(0,Math.abs(t.x-x)-5800),Math.max(0,Math.abs(t.z-z)-5800))]).sort((a,b)=>a[1]-b[1]);
  for(let [t,d] of nearest){
-  t.mesh.visible=d<10000;
+  t.mesh.visible=d<(mobile?5600:10000);
+  t.mesh.geometry.setIndex(d>(mobile?1700:3200)?t.distant:t.full);
   if(d>5200&&t.loaded){
    for(let k of ['photo','cover']){const u=t.mat.uniforms[k];if(u.value!==U.region.value)u.value.dispose();u.value=U.region.value}
    t.mat.uniforms.masked.value=t.mat.uniforms.loaded.value=0;t.loaded=false
@@ -77,9 +84,9 @@ function grove(p){
  const step=mobile?6:3,m=new T.InstancedMesh(crown,leaves,Math.ceil(p.length/step));
  let n=0;
  for(let j=0;j<p.length;j+=step){
-  let a=p[j],b=p[j+1],c=p[j+2],seed=Math.abs(Math.sin(a*4.52+c*6.11)),r=2+seed*3.5;
-  temp.position.set(a,b+r,c);temp.rotation.set(0,seed*6,0);temp.scale.set(r*.94,r*1.25,r);
-  temp.updateMatrix();m.setMatrixAt(n,temp.matrix);m.setColorAt(n++,new T.Color().setRGB(.23+.16*seed,.39+.12*seed,.14+.085*seed))
+  let a=p[j],b=p[j+1],c=p[j+2],seed=Math.abs(Math.sin(a*4.52+c*6.11)),r=2.9+seed*4.0;
+  temp.position.set(a,b+r*1.14,c);temp.rotation.set(0,seed*6,0);temp.scale.set(r*.94,r*1.25,r);
+  temp.updateMatrix();m.setMatrixAt(n,temp.matrix);m.setColorAt(n++,new T.Color().setRGB(.18+.16*seed,.31+.13*seed,.115+.103*seed))
  }
  m.visible=false;scene.add(m);return m
 }
@@ -93,7 +100,7 @@ function discard(id){
  drop(a.trees,true);zones.delete(id)
 }
 function receive({data:d}){
- loading.delete(d.id);
+ loading.delete(d.id);revision++;
  if(d.error){errors.set(d.id,performance.now()+5000);console.warn(d.id,d.error);return}
  if(!needed.includes(d.id))return;
  if(d.model){models[d.id]=surface(d.model);return}
@@ -167,7 +174,7 @@ function illuminate(time,angle,alt){
 async function startWorld(){
  [atlas,H,U.region.value]=await Promise.all([fetch('city/atlas.json').then(r=>r.json()),unpack('h').then(b=>new Int16Array(b)),texture('region')]);
  mapImage=U.region.value.image;
- worker=new Worker('district.js');
+ worker=new Worker('district.js?v=4');
  worker.onmessage=receive;
  worker.postMessage({boxes:atlas.boxes,h:H});
  terrain()
@@ -188,4 +195,58 @@ function walls(x,z){
   const map=pics.load('city/'+name+'.jpg');map.colorSpace=T.SRGBColorSpace;
   p.mesh=new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}));scene.add(p.mesh)
  }
+}
+
+// Reuse a local light-space depth map between flights over the same block.
+const span=mobile?710:1160,size=mobile?1024:2048;
+const lamp=new T.OrthographicCamera(-span/2,span/2,span/2,-span/2,1,2400);
+const depth=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size)});
+const caster=new T.MeshDepthMaterial({side:T.DoubleSide});
+let stamp=-1,revision=0,done=-1;
+const shadowAnchor=new T.Vector3(1e6,0,0),dir=new T.Vector3();
+function shadows(now){
+ U.shade.value=0;
+ if(alt>760||U.light.value<.12||!zones.size)return;
+ const focus=new T.Vector3(x+Math.sin(yaw)*span*.2,elevation(x,z),z-Math.cos(yaw)*span*.2);
+ if(stamp<0||shadowAnchor.distanceTo(focus)>span||((now-stamp>550)&&(done!==revision||shadowAnchor.distanceTo(focus)>span*.18||dir.distanceTo(U.sun.value)>.1))){
+  stamp=now;done=revision;shadowAnchor.copy(focus);dir.copy(U.sun.value);
+  lamp.position.copy(shadowAnchor).addScaledVector(dir,1100);lamp.lookAt(shadowAnchor);lamp.updateMatrixWorld();
+  sky.visible=autos.visible=false;
+  scene.overrideMaterial=caster;renderer.setRenderTarget(depth);renderer.render(scene,lamp);
+  renderer.setRenderTarget(null);scene.overrideMaterial=null;sky.visible=autos.visible=true;
+  U.sunMatrix.value.multiplyMatrices(lamp.projectionMatrix,lamp.matrixWorldInverse);
+  U.depthMap.value=depth.depthTexture;
+ }
+ U.shade.value=U.light.value*clamp((760-alt)/400,0,1)
+}
+
+// Two crossing crown profiles and a horizontal canopy for high flyovers.
+function canopy(){
+ const g=new T.BufferGeometry(),v=[],uv=[],idx=[];
+ for(let i=0;i<3;i++){
+  for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   v.push(...(i===0?[x,y,0]:i===1?[0,y,x]:[x,.24,y]));
+   uv.push((x+1)/2,(y+1)/2)
+  }
+  let k=i*4;idx.push(k,k+1,k+2,k,k+2,k+3)
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+ const ctx=canvas.getContext('2d');let seed=122;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ ctx.fillStyle='#59473a';ctx.fillRect(61,65,6,63);
+ for(let j=0;j<86;j++){
+  const a=rand()*6.283,r=Math.sqrt(rand()),x=64+Math.cos(a)*r*48,y=51+Math.sin(a)*r*37;
+  const level=165+rand()*67-y*.92;
+  for(let k=0;k<63;k++){
+   let dx=rand()*23-11,dy=rand()*20-10,l=level+rand()*55-dy*3;
+   ctx.fillStyle='rgb('+l+','+l+','+l+')';ctx.fillRect(x+dx,y+dy,1+rand()*4,1+rand()*4)
+  }
+ }
+ U.foliage.value=new T.CanvasTexture(canvas);return g
+}
+caster.onBeforeCompile=s=>{
+ s.uniforms.treeMask=U.foliage;
+ s.vertexShader='varying vec2 leafUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nleafUV=uv;\n#else\nleafUV=vec2(0.);\n#endif\n');
+ s.fragmentShader='uniform sampler2D treeMask;varying vec2 leafUV;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(leafUV.x>0.&&texture2D(treeMask,leafUV).a<.4)discard;')
 }

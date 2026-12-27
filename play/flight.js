@@ -141,7 +141,7 @@ function frame(now){
  y=Math.max(floor+cursor-4,mix(y,floor+Math.max(alt,cursor),dt*5));
  camera.position.set(x,y+Math.sin(beat)*.45,z);camera.rotation.set(-.28-Math.min(.95,alt/1650),-yaw,-bank*.34,'YXZ');
  illuminate(elapsed,clock,alt);traffic(x,z,alt,elapsed);
- renderer.render(scene,camera);
+ shadows(now);renderer.render(scene,camera);
  if(active&&now-lastHud>(mobile?110:74)){hud(now,spd);lastHud=now}
 }
 $('sky').addEventListener('webglcontextlost',e=>{e.preventDefault();menu();$('hint').textContent='Graphics paused. Reload to resume.'});

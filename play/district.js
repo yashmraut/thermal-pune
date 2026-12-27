@@ -38,11 +38,11 @@ function build(id,data){
       let u=mix(a,x,l/count),v=mix(b,z,l/count),k=m.n;
       for(let side of [-1,1]){
        let xx=u+side*dx,zz=v+side*dz;
-       m.add(xx,elevation(xx,zz)+.53,zz,width>=7?0x595a5c:0x888580,4,side*width*.5,l*len/count)
+       m.add(xx,elevation(xx,zz)+.53,zz,width>=7?0x595a5c:0x888580,4+width*.5,side*width*.5,l*len/count)
       }
       if(l){m.tri(k-2,k-1,k);m.tri(k,k-1,k+1)}
      }
-     if(width>=7&&len>38)lanes.push(a,b,x,z,width);
+     if(width>=4&&len>28){if(width>=7)lanes.push(a,b,x,z,width);for(let r=11;r<len-6;r+=29){let side=(r%3?1:-1)*1.42,u=mix(a,x,r/len)+dx*side,v=mix(b,z,r/len)+dz*side;trees.push(u,elevation(u,v),v)}}
     }
    }
    a=x;b=z
